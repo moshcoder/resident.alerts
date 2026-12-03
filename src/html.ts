@@ -35,8 +35,8 @@ const LEAFLET_JS = asset('vendor/leaflet.js')
 const ESC: Record<string, string> = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }
 export const esc = (value: unknown) => String(value ?? '').replace(/[&<>"']/g, (c) => ESC[c]!)
 
-export const KIND_LABEL: Record<Kind, string> = { police: 'Police', fire: 'Fire', medical: 'Medical', traffic: 'Traffic', weather: 'Weather', quake: 'Earthquake', hazard: 'Hazard', other: 'Other' }
-export const KIND_ICON: Record<Kind, string> = { police: '🚓', fire: '🔥', medical: '🚑', traffic: '🚗', weather: '⛈️', quake: '🌎', hazard: '⚠️', other: '📍' }
+export const KIND_LABEL: Record<Kind, string> = { police: 'Police', fire: 'Fire', medical: 'Medical', traffic: 'Traffic', weather: 'Weather', quake: 'Earthquake', hazard: 'Hazard', conflict: 'Conflict & unrest', other: 'Other' }
+export const KIND_ICON: Record<Kind, string> = { police: '🚓', fire: '🔥', medical: '🚑', traffic: '🚗', weather: '⛈️', quake: '🌎', hazard: '⚠️', conflict: '⚔️', other: '📍' }
 
 export function ago(at: number, now = Date.now()): string {
   const s = Math.max(0, Math.round((now - at) / 1000))
@@ -102,8 +102,8 @@ ${o.app ? o.body.replace('<!--footers-->', `<div class="appfoot">${ringFooter()}
 </html>`
 }
 
-const kindChips = (on: string) =>
-  (['police', 'fire', 'medical', 'traffic', 'weather', 'quake', 'hazard'] as Kind[])
+const kindChips = (on: string, withConflict = false) =>
+  (['police', 'fire', 'medical', 'traffic', 'weather', 'quake', 'hazard', ...(withConflict ? ['conflict'] : [])] as Kind[])
     .map((k) => `<button type="button" class="chip k-${k}${on.includes(k) ? ' on' : ''}" data-kind="${k}" aria-pressed="${on.includes(k)}">${KIND_ICON[k]} ${KIND_LABEL[k]}</button>`)
     .join('')
 
@@ -122,6 +122,7 @@ export function homePage(ctx: Ctx, o: { latest: Incident[]; push: boolean; vapid
   <div class="maptools">
     <button type="button" id="locate" class="fab" title="Center on me" aria-label="Center on me">◎</button>
     <button type="button" id="hotspots" class="fab" title="Satellite fire hotspots" aria-label="Show satellite fire hotspots" aria-pressed="false">🛰</button>
+    <button type="button" id="conflict" class="fab" title="Conflict and unrest (UCDP, GDELT)" aria-label="Show conflict and unrest" aria-pressed="false">⚔️</button>
     <button type="button" id="report-open" class="fab report" title="Report what you see" aria-label="Report an incident">＋</button>
   </div>
   <div class="crosshair" id="crosshair" hidden aria-hidden="true">✛</div>
@@ -179,7 +180,7 @@ export function homePage(ctx: Ctx, o: { latest: Incident[]; push: boolean; vapid
           <button type="button" class="btn" id="add-here">+ Add where I am</button>
           <button type="button" class="btn ghost" id="add-center">+ Add the map's center</button>
         </div>
-        <fieldset class="prefs"><legend>Alert me about</legend><div class="chips" id="alert-kinds">${kindChips('police fire medical traffic weather quake hazard')}</div>
+        <fieldset class="prefs"><legend>Alert me about</legend><div class="chips" id="alert-kinds">${kindChips('police fire medical traffic weather quake hazard', true)}</div>
           <label class="sev">Only <select id="alert-sev"><option value="1">everything</option><option value="2" selected>notable and serious</option><option value="3">serious only</option></select></label>
         </fieldset>
         <div class="row wrap">
@@ -230,7 +231,7 @@ export function incidentPage(ctx: Ctx, o: { i: Incident; nearby: (Incident & { d
   </p>
   ${i.source === 'community'
     ? `<div class="reportbox" id="report-box" data-report="${esc(i.id)}"><p class="muted">A resident's report, not confirmed by any agency.</p></div>`
-    : `<p class="source">Source: <a href="${esc(i.url || o.source?.homepage || '#')}" rel="noopener" target="_blank">${esc(o.source?.name ?? i.source)}</a>. ${i.source === 'wildfires' || i.source === 'evac' ? 'This is what the agencies published. In an emergency, follow your county\'s and fire department\'s instructions; evacuation orders come from them, not from us.' : 'This is what the agency published; it is not confirmed by us, and the location of a dispatch is often a block or an intersection, not an exact address.'}</p>`}
+    : `<p class="source">Source: <a href="${esc(i.url || o.source?.homepage || '#')}" rel="noopener" target="_blank">${esc(o.source?.name ?? i.source)}</a>${o.source?.attribution ? ` (${esc(o.source.attribution)})` : ''}. ${i.kind === 'conflict' ? 'A report from news and NGO coverage, not confirmed by us; the place is approximate and death counts, where given, are best estimates.' : i.source === 'wildfires' || i.source === 'evac' ? 'This is what the agencies published. In an emergency, follow your county\'s and fire department\'s instructions; evacuation orders come from them, not from us.' : 'This is what the agency published; it is not confirmed by us, and the location of a dispatch is often a block or an intersection, not an exact address.'}</p>`}
 </article>
 <section class="comments" id="comments" data-incident="${esc(i.id)}">
   <h2>Neighbors</h2>
@@ -264,7 +265,7 @@ export function coveragePage(ctx: Ctx, o: { sources: Source[]; states: SourceSta
   const body = `<h1>Coverage</h1>
 <p class="lede">Every incident on resident.alerts comes from a feed a city, county or federal agency publishes for anyone to read. We read each one every few minutes. Where an agency publishes only an address, we place it on the map ourselves (US Census and OpenStreetMap).</p>
 <div class="tablewrap"><table class="table"><thead><tr><th></th><th>Feed</th><th>Area</th><th>Calls</th><th class="num">Last 24 h</th><th>Last read</th></tr></thead><tbody>${rows}</tbody></table></div>
-<p>Weather warnings, earthquakes and wildfires cover the whole country. City 911 feeds cover the cities above, which are all the US cities we found that publish calls as they happen. Live in a city that publishes one we don't read? <a href="${REPO}/issues">Tell us</a> and we'll add it.</p>
+<p>Weather warnings, earthquakes and wildfires cover the whole country, and conflict and unrest (UCDP, CC BY 4.0, and the GDELT Project) covers the world. City 911 feeds cover the cities above, which are all the US cities we found that publish calls as they happen. Live in a city that publishes one we don't read? <a href="${REPO}/issues">Tell us</a> and we'll add it.</p>
 <p class="muted">${o.devices.toLocaleString('en-US')} devices have alerts on.</p>`
   return layout({ title: 'Coverage · resident.alerts', description: 'The 911, fire, police, weather, earthquake and wildfire feeds resident.alerts reads, and how each one is doing right now.', path: '/coverage', body, ctx })
 }

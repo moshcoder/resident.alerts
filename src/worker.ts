@@ -11,12 +11,13 @@ import type { Device, Store } from './db.js'
 import type { Geocoder } from './geocode.js'
 import type { AccountAlerts } from './hooks.js'
 import type { Pusher } from './push.js'
+import { CONFLICT_FRESH_MS } from './conflict.js'
 import { inShape, km, type Incident, type Kind, type Source } from './sources.js'
 
 export const FRESH_MS = 30 * 60_000
 export const PER_DEVICE_HOURLY = 20
 
-const ICON: Record<Kind, string> = { police: '🚓', fire: '🔥', medical: '🚑', traffic: '🚗', weather: '⛈️', quake: '🌎', hazard: '⚠️', other: '📍' }
+const ICON: Record<Kind, string> = { police: '🚓', fire: '🔥', medical: '🚑', traffic: '🚗', weather: '⛈️', quake: '🌎', hazard: '⚠️', conflict: '⚔️', other: '📍' }
 
 export const distanceText = (k: number) => (k < 0.16 ? 'nearby' : `${(k * 0.621371).toFixed(k < 16 ? 1 : 0)} mi`)
 
@@ -67,7 +68,8 @@ export type WorkerDeps = { store: Store; sources: Source[]; pusher: Pusher; geo?
  * `anyAge` is for a fire that grew: it started long ago, but its edge only now reaches a place.
  */
 export async function fanOut(deps: Pick<WorkerDeps, 'store' | 'pusher'>, fresh: Incident[], now = Date.now(), anyAge = false): Promise<number> {
-  const recent = anyAge ? fresh : fresh.filter((i) => now - i.at <= FRESH_MS && i.at <= now + 5 * 60_000)
+  // Conflict feeds are gathered nightly upstream, so their "new" is up to a day and a half old.
+  const recent = anyAge ? fresh : fresh.filter((i) => now - i.at <= (i.kind === 'conflict' ? CONFLICT_FRESH_MS : FRESH_MS) && i.at <= now + 5 * 60_000)
   if (!recent.length || !deps.pusher.enabled) return 0
   let sent = 0
   for (const d of deps.store.devices()) {

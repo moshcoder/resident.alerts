@@ -217,7 +217,7 @@ export function createApp(deps: Deps) {
     const urls = [...paths.map((p) => `${RELAY_ORIGIN}${p}`), ...recent.map((i) => `${RELAY_ORIGIN}/i/${encodeURIComponent(i.id)}`)]
     return c.body(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${urls.map((u) => `<url><loc>${u.replace(/&/g, '&amp;')}</loc></url>`).join('')}</urlset>`, 200, { 'content-type': 'application/xml' })
   })
-  app.get('/llms.txt', (c) => c.text(`# resident.alerts\n\nLive 911 incidents (police, fire, medical, traffic) from US city open-data feeds, plus NWS warnings, USGS earthquakes, wildfires with perimeters (NIFC, CAL FIRE) and evacuation zones. Free, no key.\n\n- GET ${RELAY_ORIGIN}/api/v1/incidents?lat=&lon=&km=&hours=&kinds=&min_severity=\n- GET ${RELAY_ORIGIN}/api/v1/fires?lat=&lon=&km=\n- GET ${RELAY_ORIGIN}/api/v1/hotspots?s=&w=&n=&e=\n- GET ${RELAY_ORIGIN}/api/v1/conditions?lat=&lon=\n- GET ${RELAY_ORIGIN}/api/v1/incidents/{id}\n- GET ${RELAY_ORIGIN}/api/v1/radio?lat=&lon=\n- GET ${RELAY_ORIGIN}/api/v1/sources\n- MCP: bunx @profullstack/residentalerts mcp\n- Webhooks (your account's alerts, signed CloudEvents): ${RELAY_ORIGIN}/api#webhooks\n`))
+  app.get('/llms.txt', (c) => c.text(`# resident.alerts\n\nLive 911 incidents (police, fire, medical, traffic) from US city open-data feeds, plus NWS warnings, USGS earthquakes, wildfires with perimeters (NIFC, CAL FIRE), evacuation zones, and worldwide conflict and unrest (UCDP, CC BY 4.0; GDELT Project; kinds=conflict). Free, no key.\n\n- GET ${RELAY_ORIGIN}/api/v1/incidents?lat=&lon=&km=&hours=&kinds=&min_severity=\n- GET ${RELAY_ORIGIN}/api/v1/fires?lat=&lon=&km=\n- GET ${RELAY_ORIGIN}/api/v1/hotspots?s=&w=&n=&e=\n- GET ${RELAY_ORIGIN}/api/v1/conditions?lat=&lon=\n- GET ${RELAY_ORIGIN}/api/v1/incidents/{id}\n- GET ${RELAY_ORIGIN}/api/v1/radio?lat=&lon=\n- GET ${RELAY_ORIGIN}/api/v1/sources\n- MCP: bunx @profullstack/residentalerts mcp\n- Webhooks (your account's alerts, signed CloudEvents): ${RELAY_ORIGIN}/api#webhooks\n`))
 
   const TYPES: Record<string, string> = { css: 'text/css; charset=utf-8', js: 'text/javascript; charset=utf-8', svg: 'image/svg+xml', png: 'image/png', webmanifest: 'application/manifest+json', html: 'text/html; charset=utf-8', crt: 'application/x-x509-ca-cert' }
   app.get('/:file{(style\\.css|app\\.js|community\\.js|sw\\.js|favicon\\.svg|icon-192\\.png|icon-512\\.png|manifest\\.webmanifest|offline\\.html|moshpit-root-ca\\.crt)}', async (c) => {
@@ -572,7 +572,7 @@ export function createApp(deps: Deps) {
     const counts = store.counts(Date.now() - 24 * 3600_000)
     return c.json({
       sources: deps.sources.map((s) => ({
-        id: s.id, name: s.name, area: s.area, center: s.center, km: s.km, kinds: s.kinds, homepage: s.homepage, city: s.km < 1000,
+        id: s.id, name: s.name, area: s.area, center: s.center, km: s.km, kinds: s.kinds, homepage: s.homepage, ...(s.attribution ? { attribution: s.attribution } : {}), city: s.km < 1000,
         last_ok: states.get(s.id)?.last_ok || null, last_error: states.get(s.id)?.last_error || null,
         last_24h: counts.filter((n) => n.source === s.id).reduce((a, n) => a + n.n, 0),
       })),

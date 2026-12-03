@@ -9,6 +9,7 @@ places, up to 50 miles each, 7 and 30 days of history. Premium is a key
 (`ra_…`), made at checkout and valid once the payment settles; the browser keeps
 it, and `X-Premium-Key` sends it to the API.
 
+- **Conflict & unrest** (kind `conflict`, the crossed-swords layer on the map, an opt-in alert kind): armed conflict, political violence and protest worldwide from the [nichedb.dev](https://nichedb.dev/c/conflict) `conflict` collection: UCDP (Uppsala Conflict Data Program, CC BY 4.0; lethal events with death counts, monthly, weeks behind) and the GDELT Project (the last day's reported assaults, fights, mass violence and protests with a news link, nightly). Reports, not confirmed; places are approximate. The same free/Premium rules apply as to every kind: a day of history and 3 miles for alert places free, 30 days and 50 miles with Premium (so UCDP's older events are Premium history). `GET /api/v1/incidents?lat=&lon=&km=&kinds=conflict`. Not ACLED. Cyber attacks are not conflict here; ThreatCrush covers those.
 - Web / PWA: https://resident.alerts (Moshpit DNS) or https://resident.alerts.pit.world
 - API: `GET /api/v1/incidents?lat=&lon=&km=&hours=&kinds=&min_severity=`, `/api/v1/incidents/:id`, `/api/v1/radio?lat=&lon=`, `/api/v1/sources`
 - CLI + TUI: `bunx @profullstack/residentalerts near 47.61 -122.33`, `… watch 47.61 -122.33`
