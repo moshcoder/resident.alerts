@@ -13,8 +13,8 @@
 
 import type { Geocoder } from './geocode.js'
 
-export type Kind = 'police' | 'fire' | 'medical' | 'traffic' | 'weather' | 'quake' | 'hazard' | 'other'
-export const KINDS: Kind[] = ['police', 'fire', 'medical', 'traffic', 'weather', 'quake', 'hazard', 'other']
+export type Kind = 'police' | 'fire' | 'medical' | 'traffic' | 'weather' | 'quake' | 'hazard' | 'conflict' | 'other'
+export const KINDS: Kind[] = ['police', 'fire', 'medical', 'traffic', 'weather', 'quake', 'hazard', 'conflict', 'other']
 
 export type Incident = {
   /** `<source>:<their id>`, stable across reads. */
@@ -48,6 +48,8 @@ export type Source = {
   kinds: Kind[]
   everyMs: number
   homepage: string
+  /** The credit the data's licence asks for, shown wherever its incidents are. */
+  attribution?: string
   /**
    * Each read is the whole current list (active fires, standing warnings,
    * evacuation zones): what a read leaves out is over, and what it keeps stays

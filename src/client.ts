@@ -113,7 +113,7 @@ export class AlertsClient {
   }
 }
 
-const ICON: Record<string, string> = { police: '🚓', fire: '🔥', medical: '🚑', traffic: '🚗', weather: '⛈️', quake: '🌎', hazard: '⚠️', other: '📍' }
+const ICON: Record<string, string> = { police: '🚓', fire: '🔥', medical: '🚑', traffic: '🚗', weather: '⛈️', quake: '🌎', hazard: '⚠️', conflict: '⚔️', other: '📍' }
 
 export function when(at: number, now = Date.now()): string {
   const s = Math.max(0, Math.round((now - at) / 1000))

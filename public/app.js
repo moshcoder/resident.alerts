@@ -5,9 +5,11 @@
 (() => {
   'use strict'
   const $ = (id) => document.getElementById(id)
-  const KIND_ICON = { police: '🚓', fire: '🔥', medical: '🚑', traffic: '🚗', weather: '⛈️', quake: '🌎', hazard: '⚠️', other: '📍' }
-  const KIND_LABEL = { police: 'Police', fire: 'Fire', medical: 'Medical', traffic: 'Traffic', weather: 'Weather', quake: 'Earthquake', hazard: 'Hazard', other: 'Other' }
-  const ALL_KINDS = Object.keys(KIND_LABEL)
+  const KIND_ICON = { police: '🚓', fire: '🔥', medical: '🚑', traffic: '🚗', weather: '⛈️', quake: '🌎', hazard: '⚠️', conflict: '⚔️', other: '📍' }
+  const KIND_LABEL = { police: 'Police', fire: 'Fire', medical: 'Medical', traffic: 'Traffic', weather: 'Weather', quake: 'Earthquake', hazard: 'Hazard', conflict: 'Conflict & unrest', other: 'Other' }
+  // Conflict & unrest is its own map layer (the crossed swords) and an opt-in alert kind, not part of "everything".
+  const ALL_KINDS = Object.keys(KIND_LABEL).filter((k) => k !== 'conflict')
+  const CONFLICT_CREDIT = 'Conflict & unrest: UCDP (CC BY 4.0) and the GDELT Project. Reports, not confirmed; places are approximate.'
   const TILES = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png'
   const ATTRIBUTION = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c])
@@ -156,6 +158,7 @@
     hours: Number(store.get('hours', 6)),
     kinds: new Set(store.get('kinds', ALL_KINDS)),
     serious: store.get('serious', false),
+    conflict: store.get('conflict', false),
     seen: new Set(),
     loaded: false,
     list: [],
@@ -368,6 +371,18 @@
   }
   $('locate').addEventListener('click', () => locate({ fly: true }))
 
+  // ---- conflict and unrest layer ---------------------------------------------------------
+  const conflictBtn = $('conflict')
+  const paintConflict = () => { conflictBtn.classList.toggle('on', state.conflict); conflictBtn.setAttribute('aria-pressed', String(state.conflict)) }
+  paintConflict()
+  conflictBtn.addEventListener('click', () => {
+    state.conflict = !state.conflict
+    store.set('conflict', state.conflict)
+    paintConflict()
+    if (state.conflict) toast(CONFLICT_CREDIT, 7000)
+    load()
+  })
+
   // ---- satellite hotspots ---------------------------------------------------------------
   state.hot = store.get('hot', false)
   const hotBtn = $('hotspots')
@@ -405,7 +420,7 @@
     const c = map.getCenter()
     const b = map.getBounds()
     const radius = Math.min(500, Math.max(0.5, toKm([c.lat, c.lng], [b.getNorth(), b.getEast()])))
-    const q = new URLSearchParams({ lat: c.lat.toFixed(5), lon: c.lng.toFixed(5), km: radius.toFixed(1), hours: String(state.hours), kinds: [...state.kinds].join(','), min_severity: state.serious ? '3' : radius > 150 ? '2' : '1', limit: '600' })
+    const q = new URLSearchParams({ lat: c.lat.toFixed(5), lon: c.lng.toFixed(5), km: radius.toFixed(1), hours: String(state.hours), kinds: [...state.kinds, ...(state.conflict ? ['conflict'] : [])].join(','), min_severity: state.serious ? '3' : radius > 150 ? '2' : '1', limit: '600' })
     try {
       const data = await getJSON('/api/v1/incidents?' + q)
       render(data.incidents, radius)
@@ -449,7 +464,7 @@
       ? list.slice(0, 300).map((i) => row(i, from, fresh.has(i.id))).join('')
       : `<li class="empty">Nothing reported here in the last ${state.hours === 1 ? 'hour' : state.hours === 168 ? 'week' : state.hours + ' hours'}.</li>`
     $('count').textContent = list.length + (list.length === 600 ? '+' : '') + ' incidents'
-    $('hint').textContent = radius > 150 ? 'Zoomed out: showing notable and serious calls. Zoom in for everything.' : 'Calls come from the 911 feeds cities publish. Locations are approximate.'
+    $('hint').textContent = state.conflict ? CONFLICT_CREDIT : radius > 150 ? 'Zoomed out: showing notable and serious calls. Zoom in for everything.' : 'Calls come from the 911 feeds cities publish. Locations are approximate.'
     // Santa Clara County publishes its fire and medical calls only through PulsePoint's own app.
     const c = state.map.getCenter()
     if (radius <= 150 && c.lat > 36.89 && c.lat < 37.49 && c.lng > -122.21 && c.lng < -121.2) {

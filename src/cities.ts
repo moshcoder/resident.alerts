@@ -8,6 +8,7 @@ import { createHash } from 'node:crypto'
 import { blockAddress, streetName, type Geocoder, type Place } from './geocode.js'
 import { EVACUATIONS, WILDFIRES } from './wildfire.js'
 import { BAY_AREA_SOURCES } from './bayarea.js'
+import { CONFLICT_SOURCES } from './conflict.js'
 import { getJson, NWS, num, SEATTLE_FIRE, SF_POLICE, socrata, toIncident, USGS, valid, type Incident, type Kind, type Row, type Source } from './sources.js'
 
 const UA = 'resident.alerts/0.1 (+https://resident.alerts.pit.world; alerts@pit.world)'
@@ -246,6 +247,7 @@ export const SOURCES: Source[] = [
   USGS,
   WILDFIRES,
   EVACUATIONS,
+  ...CONFLICT_SOURCES,
 ]
 
 export const sourceById = (id: string) => SOURCES.find((s) => s.id === id)

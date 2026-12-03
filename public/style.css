@@ -77,7 +77,7 @@ label { font-size: .9rem; color: var(--muted); }
 .inc.fresh .ico { box-shadow: 0 0 0 2px var(--k); }
 .empty { color: var(--muted); padding: 1.2rem 0; list-style: none; }
 .k-police { --k: var(--police); } .k-fire { --k: var(--fire); } .k-medical { --k: var(--medical); } .k-traffic { --k: var(--traffic); }
-.k-weather { --k: var(--weather); } .k-quake { --k: var(--quake); } .k-hazard { --k: var(--hazard); } .k-other { --k: var(--other); }
+.k-weather { --k: var(--weather); } .k-quake { --k: var(--quake); } .k-hazard { --k: var(--hazard); } .k-other { --k: var(--other); } .k-conflict { --k: #e63fa6; }
 
 /* ---- the map app ---- */
 body.is-app { height: 100dvh; overflow: hidden; display: flex; flex-direction: column; }
@@ -217,6 +217,7 @@ dialog.report input[type=text], dialog.report textarea, .composer textarea { dis
 .aqi { padding: 0 .35rem; border-radius: 6px; font-weight: 600; }
 .aqi-1 { background: #1f7a3a; } .aqi-2 { background: #8a7a00; } .aqi-3 { background: #b35900; } .aqi-4 { background: #a3141a; } .aqi-5 { background: #6b1f7a; }
 .ended { padding: .5rem .75rem; border: 1px solid var(--line); border-radius: 10px; color: var(--muted); }
+.fab.on#conflict { color: inherit; background: color-mix(in srgb, #e63fa6 35%, var(--panel)); border-color: #e63fa6; }
 .fab.on#hotspots { color: inherit; background: color-mix(in srgb, #ff6a00 35%, var(--panel)); border-color: #ff6a00; }
 /* Webhooks on /account */
 .hooks { list-style: none; padding: 0; margin: .5rem 0; }

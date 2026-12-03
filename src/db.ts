@@ -55,7 +55,8 @@ export function cleanPlaces(input: unknown): Place[] | string {
 
 export const cleanKinds = (input: unknown): Kind[] => {
   const list = Array.isArray(input) ? input.filter((k): k is Kind => KINDS.includes(k as Kind)) : []
-  return list.length ? [...new Set(list)] : [...KINDS]
+  // Conflict & unrest is opt-in: nobody asked for it by leaving the choice empty.
+  return list.length ? [...new Set(list)] : KINDS.filter((k) => k !== 'conflict')
 }
 
 type Row = Record<string, any>
