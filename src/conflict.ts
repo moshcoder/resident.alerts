@@ -50,7 +50,10 @@ export function toConflictIncident(source: { id: string; homepage: string }, it:
   const best = n(d.fatalities?.best)
   const killed = best ? `${best} killed` : ''
   const actors = Array.isArray(d.actors) ? d.actors.filter(Boolean).join(' vs ') : ''
-  const where = [s(d.place), s(d.admin1), s(d.country)].filter((x, i, a) => x && a.indexOf(x) === i).join(', ')
+  // GDELT names a place "City, Region, Country" already; UCDP gives the parts apart.
+  const place = s(d.place)
+  const country = s(d.country)
+  const where = place && country && place.includes(country) ? place : [place, s(d.admin1), country].filter((x, i, a) => x && a.indexOf(x) === i).join(', ')
   return {
     id: `${source.id}:${String(it.external_id).replace(/^(ucdp|gdelt):/, '')}`,
     source: source.id,

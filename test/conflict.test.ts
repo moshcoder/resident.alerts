@@ -64,6 +64,7 @@ describe('conflict incidents', () => {
     expect(i.id).toBe('gdelt-conflict:1336181730')
     expect(i.severity).toBe(2)
     expect(i.title).toBe('Physical assault')
+    expect(i.address).toBe('Dhaka, Dhaka, Bangladesh')
     expect(new Date(i.at).toISOString()).toBe('2026-12-03T05:15:00.000Z')
     expect(i.url).toBe('https://example.org/story')
   })
