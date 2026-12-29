@@ -462,6 +462,9 @@ export function createApp(deps: Deps) {
   const premiumView = (c: Context, error?: string, status = 200) => page(c, premiumPage(ctxOf(c), { chains: deps.premium.chains, enabled: Boolean(deps.premium.coinpay), price: PRICE, needSignin: Boolean(deps.accounts) && !userOf(c), ...(error ? { error } : {}) }), status)
   app.get('/premium', (c) => premiumView(c))
   app.get('/tip', (c) => c.redirect('/premium', 301))
+  // /pricing is the address people and crawlers try first: the price and the buy button are on /premium.
+  app.get('/pricing', (c) => c.redirect('/premium', 302))
+  app.get('/pricing/', (c) => c.redirect('/premium', 302))
   app.post('/premium', async (c) => {
     const f = (await c.req.parseBody()) as Record<string, string>
     const u = userOf(c)

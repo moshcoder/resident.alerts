@@ -58,6 +58,20 @@ describe('pages', () => {
     const radio = await (await app.request('/radio?lat=48.2&lon=-122.5')).text()
     expect(radio).toContain('Island County Public Safety')
   })
+
+  test('/pricing sends a signed-out visitor to the page with the price and the buy button', async () => {
+    const { app } = setup()
+    for (const p of ['/pricing', '/pricing/']) {
+      const r = await app.request(p)
+      expect(r.status).toBe(302)
+      expect(r.headers.get('location')).toBe('/premium')
+    }
+    const html = await (await app.request('/premium')).text()
+    expect(html).toContain('$4.99 once')
+    expect(html).toContain('(free: 1)')
+    expect(html).toContain('<form method="post" action="/premium"')
+    expect(html).toContain('Get Premium for $4.99')
+  })
 })
 
 describe('api', () => {
